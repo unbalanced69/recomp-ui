@@ -3189,6 +3189,21 @@ typedef struct RecompLauncherCHostControls {
 #define RECOMP_LAUNCHER_HAS_HOST_CONTROLS 1
 void recomp_launcher_set_host_controls(const RecompLauncherCHostControls *controls);
 
+/* Optional (append-only): one title-owned checkbox in the dashboard footer,
+ * beside "Skip launcher on boot" (for example "Start in Versus"). The host
+ * owns the value and its persistence; the UI only reads it with get() and
+ * reports clicks with set(). Register before run_window; NULL (or a NULL
+ * label) removes it. The struct and strings must outlive run_window. */
+typedef struct RecompLauncherCFooterToggle {
+    void *ctx;
+    const char *label;
+    const char *tooltip;            /* optional hover text */
+    int  (*get)(void *ctx);
+    void (*set)(void *ctx, int on);
+} RecompLauncherCFooterToggle;
+#define RECOMP_LAUNCHER_HAS_FOOTER_TOGGLE 1
+void recomp_launcher_set_footer_toggle(const RecompLauncherCFooterToggle *toggle);
+
 typedef void (*RecompLauncherCHostFrame)(void*,void*,void*,unsigned);
 void recomp_launcher_set_host_frame_hook(RecompLauncherCHostFrame hook,void* context);
 void recomp_launcher_set_window_hidden(int hidden);

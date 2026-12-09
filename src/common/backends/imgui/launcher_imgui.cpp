@@ -72,6 +72,10 @@ static const RecompLauncherCHostControls* s_host_controls=nullptr;
 extern "C" void recomp_launcher_set_host_controls(const RecompLauncherCHostControls* controls) {
     s_host_controls=controls;
 }
+static const RecompLauncherCFooterToggle* s_footer_toggle=nullptr;
+extern "C" void recomp_launcher_set_footer_toggle(const RecompLauncherCFooterToggle* toggle) {
+    s_footer_toggle=toggle;
+}
 static RecompLauncherCHostFrame s_host_frame=nullptr;
 static void* s_host_frame_context=nullptr;
 extern "C" void recomp_launcher_set_host_frame_hook(RecompLauncherCHostFrame hook,void* context) {
@@ -15455,6 +15459,21 @@ void draw_footer(LauncherModel* m, const LauncherTheme& th, float footer_h) {
         ImGui::SetCursorScreenPos(ImVec2(origin.x, cta_y + (play_h - ImGui::GetFrameHeight()) * 0.5f));
         if (ImGui::Checkbox(ui_text("Skip launcher on boot"), &skip))
             launcher_model_request_skip_toggle(m);
+        }
+        if (s_footer_toggle && s_footer_toggle->label && s_footer_toggle->get &&
+            s_footer_toggle->set) {
+            /* The title's own footer checkbox, beside Skip launcher. */
+            if (!s_host_controls || !s_host_controls->hide_skip_launcher)
+                ImGui::SameLine(0, px(18.0f));
+            else
+                ImGui::SetCursorScreenPos(ImVec2(
+                    origin.x, cta_y + (play_h - ImGui::GetFrameHeight()) * 0.5f));
+            bool on = s_footer_toggle->get(s_footer_toggle->ctx) != 0;
+            if (ImGui::Checkbox(s_footer_toggle->label, &on))
+                s_footer_toggle->set(s_footer_toggle->ctx, on ? 1 : 0);
+            if (s_footer_toggle->tooltip && *s_footer_toggle->tooltip &&
+                ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
+                ImGui::SetTooltip("%s", s_footer_toggle->tooltip);
         }
         if (launcher_model_record_replay_available(m)) {
             ImGui::SameLine(0, px(18.0f));
