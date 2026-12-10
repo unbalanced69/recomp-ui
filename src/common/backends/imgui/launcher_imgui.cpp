@@ -76,6 +76,10 @@ static const RecompLauncherCFooterToggle* s_footer_toggle=nullptr;
 extern "C" void recomp_launcher_set_footer_toggle(const RecompLauncherCFooterToggle* toggle) {
     s_footer_toggle=toggle;
 }
+static const char* s_lobby_note=nullptr;
+extern "C" void recomp_launcher_set_lobby_note(const char* note) {
+    s_lobby_note=(note && *note) ? note : nullptr;
+}
 static RecompLauncherCHostFrame s_host_frame=nullptr;
 static void* s_host_frame_context=nullptr;
 extern "C" void recomp_launcher_set_host_frame_hook(RecompLauncherCHostFrame hook,void* context) {
@@ -12123,6 +12127,13 @@ static void draw_lobby_seats(LauncherModel* m, const LauncherTheme& th,
         seat_table("lobby_players",
                    s.spectator_seats > 0 ? "Players" : nullptr, player_view, 0,
                    s.max_slots);
+    }
+    /* The title's room note (recomp_launcher_set_lobby_note), the same for
+     * host and guests. */
+    if (s_lobby_note) {
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextColored(col(th.accent), "%s", s_lobby_note);
+        ImGui::PopTextWrapPos();
     }
     /* Bring-your-own memory card summary: one line, only when it is on, so
      * every peer sees the same thing the launch will do. */

@@ -3204,6 +3204,13 @@ typedef struct RecompLauncherCFooterToggle {
 #define RECOMP_LAUNCHER_HAS_FOOTER_TOGGLE 1
 void recomp_launcher_set_footer_toggle(const RecompLauncherCFooterToggle *toggle);
 
+/* Optional (append-only): one title-owned line of text shown in every netplay
+ * room under the players table (for example "Unlock Everything is on for
+ * online matches"). NULL or "" removes it. The string must outlive
+ * run_window. */
+#define RECOMP_LAUNCHER_HAS_LOBBY_NOTE 1
+void recomp_launcher_set_lobby_note(const char *note);
+
 typedef void (*RecompLauncherCHostFrame)(void*,void*,void*,unsigned);
 void recomp_launcher_set_host_frame_hook(RecompLauncherCHostFrame hook,void* context);
 void recomp_launcher_set_window_hidden(int hidden);
